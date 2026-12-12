@@ -97,15 +97,19 @@ function Photo() {
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string }>();
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setUrl((await api<{ url: string | null }>("/api/account/avatar")).url);
-    } catch (caught) {
-      if (!(caught instanceof ApiError)) console.error(caught);
-      setUrl(null);
-      setMessage({ tone: "error", text: ERROR_MESSAGES.unavailable });
-    }
-  }, []);
+  // State is set only once the answer arrives, so the mount effect does not render twice in a row.
+  const load = useCallback(
+    () =>
+      api<{ url: string | null }>("/api/account/avatar").then(
+        (avatar) => setUrl(avatar.url),
+        (caught: unknown) => {
+          if (!(caught instanceof ApiError)) console.error(caught);
+          setUrl(null);
+          setMessage({ tone: "error", text: ERROR_MESSAGES.unavailable });
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
     void load();

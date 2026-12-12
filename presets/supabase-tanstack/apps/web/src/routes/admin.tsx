@@ -39,32 +39,53 @@ function usePagedList<T>(path: string, search?: string) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "idle" | "end">("loading");
   const [error, setError] = useState<string>();
+  const key = `${path}?${search ?? ""}`;
+  const [listKey, setListKey] = useState(key);
+
+  // A new search shows as loading in the same render, instead of an effect setting it a render later.
+  if (listKey !== key) {
+    setListKey(key);
+    setState("loading");
+  }
 
   const load = useCallback(
-    async (after: string | null) => {
-      setState("loading");
-      try {
-        const query = new URLSearchParams({
-          ...(search ? { q: search } : {}),
-          ...(after ? { cursor: after } : {}),
-        });
-        const page = await api<Page<T>>(query.size ? `${path}?${query}` : path);
-        setItems((current) => (after ? [...current, ...page.items] : page.items));
-        setCursor(page.nextCursor);
-        setState(page.nextCursor ? "idle" : "end");
-      } catch (caught) {
-        setError(messageFor(caught));
-        setState("end");
-      }
+    (after: string | null, isCurrent: () => boolean = () => true) => {
+      const query = new URLSearchParams({
+        ...(search ? { q: search } : {}),
+        ...(after ? { cursor: after } : {}),
+      });
+      return api<Page<T>>(query.size ? `${path}?${query}` : path).then(
+        (page) => {
+          if (!isCurrent()) return;
+          setItems((current) => (after ? [...current, ...page.items] : page.items));
+          setCursor(page.nextCursor);
+          setState(page.nextCursor ? "idle" : "end");
+        },
+        (caught: unknown) => {
+          if (!isCurrent()) return;
+          setError(messageFor(caught));
+          setState("end");
+        },
+      );
     },
     [path, search],
   );
 
   useEffect(() => {
-    void load(null);
+    let current = true;
+    void load(null, () => current);
+    // A newer search replaces this one, so a late answer must not overwrite its list.
+    return () => {
+      current = false;
+    };
   }, [load]);
 
-  return { items, error, state, more: () => void load(cursor), reload: () => void load(null) };
+  function loadAfter(after: string | null) {
+    setState("loading");
+    void load(after);
+  }
+
+  return { items, error, state, more: () => loadAfter(cursor), reload: () => loadAfter(null) };
 }
 
 function AdminPage() {

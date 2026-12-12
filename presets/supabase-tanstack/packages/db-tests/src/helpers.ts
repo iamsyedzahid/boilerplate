@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import postgres from "postgres";
+import postgres, { type TransactionSql } from "postgres";
 import type { Database } from "@app/shared/database.types";
 
 const url = process.env["SUPABASE_URL"] ?? "http://127.0.0.1:54321";
@@ -46,23 +46,16 @@ export async function deleteUser(user: TestUser) {
  */
 export async function asClaims<T>(
   claims: { sub: string; aal: "aal1" | "aal2"; session_id: string },
-  query: (tx: postgres.TransactionSql) => Promise<T>,
+  query: (tx: TransactionSql) => Promise<T>,
 ): Promise<T> {
-  let result: T | undefined;
-  await sql
-    .begin(async (tx) => {
-      await tx`select set_config('request.jwt.claims', ${JSON.stringify({ ...claims, role: "authenticated" })}, true)`;
-      await tx`set local role authenticated`;
-      result = await query(tx);
-      throw new Rollback();
-    })
-    .catch((error: unknown) => {
-      if (!(error instanceof Rollback)) throw error;
-    });
-  return result as T;
+  return (await sql.begin(async (tx) => {
+    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ ...claims, role: "authenticated" })}, true)`;
+    await tx`set local role authenticated`;
+    const result = await query(tx);
+    await tx.rollback();
+    return result;
+  })) as T;
 }
-
-class Rollback extends Error {}
 
 /** A real auth.sessions row, so private.session_ok() accepts hand-made claims for this user. */
 export async function insertSession(userId: string) {
