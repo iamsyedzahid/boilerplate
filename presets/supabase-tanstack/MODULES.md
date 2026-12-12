@@ -90,10 +90,10 @@ order, with timestamps re-stamped after the target project's newest migration.
 
 - **Purpose:** prove the database rules against a local stack.
 - **Files:** `packages/db-tests/**` (`global-setup.ts` refuses non-local hosts; `helpers.ts`; `rls.test.ts`, `mfa.test.ts`, `account-deletion.test.ts`, `storage.test.ts`, `sql-safety.test.ts`)
-- **Deps:** `@supabase/supabase-js`, `postgres`, `vitest`
+- **Deps:** `@supabase/supabase-js`, `postgres` 4 (ES module, Node 20+ or Bun; the server types each parameter), `vitest`
 - **Env vars:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`
 - **Migrations:** db-foundation, db-mfa-session, db-avatars-search, rate-limit (the local stack must run storage-api)
-- **Entry points:** `bun run test:db`; helpers `createUser`, `deleteUser`, `asClaims` (run SQL as `authenticated` with hand-made JWT claims, rolled back), `insertSession`
+- **Entry points:** `bun run test:db`; helpers `createUser`, `deleteUser`, `asClaims` (run SQL as `authenticated` with hand-made JWT claims, undone with `tx.rollback()`), `insertSession`
 - **Lift alone:** copy the package; the policy-wide tests (`mfa.test.ts` first test, `account-deletion.test.ts` first test, all of `sql-safety.test.ts`) are schema-agnostic.
 
 ## web-auth-guard
@@ -150,7 +150,7 @@ order, with timestamps re-stamped after the target project's newest migration.
 
 - **Purpose:** Expo app with the session in the device key store, the shared account form, TOTP challenge, TOTP enrol (QR image and manual key) and remove, and profile edit.
 - **Files:** `apps/mobile/**` (`src/lib/supabase.ts`, `src/lib/secure-storage.ts`, `src/lib/session.tsx`, `src/components/*` including `two-step.tsx`, `src/app/_layout.tsx`, `src/app/sign-in.tsx`, `src/app/index.tsx`, `metro.config.js`, `eslint.config.js`)
-- **Deps:** see `apps/mobile/package.json` (Expo SDK 58, `expo-secure-store` for the session, `expo-image` because React Native's Image cannot draw SVG)
+- **Deps:** see `apps/mobile/package.json` (Expo SDK 58, `expo-secure-store` for the session, `expo-image` because React Native's Image cannot draw SVG; ESLint stays on 9 because `eslint-config-expo` declares `eslint <10`)
 - **Env vars:** `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - **Migrations:** db-foundation
 - **Entry points:** `expo-router/entry`; routes are guarded with `Stack.Protected`

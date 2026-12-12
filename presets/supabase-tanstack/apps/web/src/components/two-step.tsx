@@ -21,15 +21,19 @@ export function TwoStep({ email }: { email: string | undefined }) {
   const [error, setError] = useState<string>();
   const { run, prompt } = useSensitiveAction(email);
 
-  const load = useCallback(async () => {
-    const { data, error: listError } = await supabase.auth.mfa.listFactors();
-    if (listError) {
-      console.error(listError);
-      setError(ERROR_MESSAGES.unavailable);
-      return;
-    }
-    setFactor(data.totp.find((f) => f.status === "verified") ?? null);
-  }, []);
+  // State is set only once the list arrives, so the mount effect does not render twice in a row.
+  const load = useCallback(
+    () =>
+      supabase.auth.mfa.listFactors().then(({ data, error: listError }) => {
+        if (listError) {
+          console.error(listError);
+          setError(ERROR_MESSAGES.unavailable);
+          return;
+        }
+        setFactor(data.totp.find((f) => f.status === "verified") ?? null);
+      }),
+    [],
+  );
 
   useEffect(() => {
     void load();

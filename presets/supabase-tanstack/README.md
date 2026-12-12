@@ -29,8 +29,8 @@ and an Expo app, where the security rules live in the database and are covered b
 | Backend                     | Supabase (Auth, Postgres 17, PostgREST, Storage), supabase-js 2.119, @supabase/ssr 0.12 |
 | Images                      | sharp 0.35 (server-side re-encoding of uploads)                                         |
 | Validation                  | Zod 4                                                                                   |
-| Tests                       | Vitest 4, `postgres` client for database tests                                          |
-| Lint and types              | ESLint 9, typescript-eslint 8, TypeScript 5.9                                           |
+| Tests                       | Vitest 4, `postgres` 4 client for database tests                                        |
+| Lint and types              | ESLint 10 (mobile: 9), React Hooks 7, typescript-eslint 8, TypeScript 5.9               |
 
 ## Prerequisites
 

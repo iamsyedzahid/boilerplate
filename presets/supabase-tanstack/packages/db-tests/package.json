@@ -9,10 +9,10 @@
   "dependencies": {
     "@app/shared": "workspace:*",
     "@supabase/supabase-js": "2.120.0",
-    "postgres": "3.4.10"
+    "postgres": "4.3.0"
   },
   "devDependencies": {
-    "@types/node": "22.20.1",
+    "@types/node": "26.6.11",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }
