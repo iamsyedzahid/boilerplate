@@ -1,17 +1,43 @@
-# Weekly, grouped updates keep the presets current without a pull request per package.
+# Weekly, grouped updates keep every part current without a pull request per package.
 # Security updates are opened as soon as an advisory is published, outside this schedule.
+# TypeScript majors are held back: typescript-eslint and eslint-config-next support only TypeScript below 6.1,
+# so a major bump is a deliberate upgrade, not a weekly one.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /presets/next-prisma
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /security
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: bun
-    directories: [/presets/supabase-tanstack, /presets/supabase-tanstack/apps/mobile]
+    directory: /presets/supabase-tanstack
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: bun
+    directory: /presets/supabase-tanstack/apps/mobile
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
