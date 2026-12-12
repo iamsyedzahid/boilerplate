@@ -1,0 +1,19 @@
+{
+  "name": "@app/db-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app/shared": "workspace:*",
+    "@supabase/supabase-js": "2.119.2",
+    "postgres": "3.4.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

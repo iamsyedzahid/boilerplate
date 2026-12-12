@@ -1,0 +1,11 @@
+node_modules
+.output
+.nitro
+.tanstack
+dist
+.expo
+.env
+.env.*
+!.env.example
+supabase/.temp
+supabase/.branches

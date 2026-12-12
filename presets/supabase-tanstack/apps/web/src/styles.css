@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Every color in the app comes from these tokens, so a rebrand is one edit. */
+@theme {
+  --color-background: oklch(0.16 0.01 260);
+  --color-surface: oklch(0.21 0.01 260);
+  --color-border: oklch(0.32 0.01 260);
+  --color-foreground: oklch(0.96 0 0);
+  --color-muted: oklch(0.7 0.01 260);
+  --color-primary: oklch(0.72 0.15 250);
+  --color-primary-foreground: oklch(0.16 0.01 260);
+  --color-danger: oklch(0.65 0.2 25);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}

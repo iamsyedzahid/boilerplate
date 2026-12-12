@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.output/
+.nitro/
+.tanstack/
+.expo/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+.DS_Store

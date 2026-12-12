@@ -1,0 +1,80 @@
+name: supabase-tanstack
+
+on:
+  pull_request:
+    paths: ["presets/supabase-tanstack/**", ".github/workflows/supabase-tanstack.yml"]
+  push:
+    branches: [main]
+    paths: ["presets/supabase-tanstack/**", ".github/workflows/supabase-tanstack.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-tanstack-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUN_VERSION: 1.4.5
+
+jobs:
+  web:
+    name: Web and shared (lint, types, tests, build)
+    defaults:
+      run:
+        working-directory: presets/supabase-tanstack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run build
+      # After the build, so the generated route tree exists.
+      - run: bun run typecheck
+      - run: bun run test
+      - name: Route tree is committed and current
+        run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
+
+  mobile:
+    name: Mobile (lint, types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: presets/supabase-tanstack/apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+
+  database:
+    name: Database (migrations, types, security tests)
+    defaults:
+      run:
+        working-directory: presets/supabase-tanstack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - name: Start local Supabase (applies every migration to an empty database)
+        run: bunx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Generated types match the schema
+        run: bun run db:types && git diff --exit-code -- packages/shared/src/database.types.ts
+      - name: SQL lint
+        run: bunx supabase db lint --level error --fail-on error
+      - name: Security tests
+        run: |
+          eval "$(bunx supabase status -o env | sed -n 's/^\(PUBLISHABLE_KEY\|SECRET_KEY\)=/export SUPABASE_\1=/p')"
+          bun run test:db
