@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ROLES, type Role } from "@app/shared/auth-rules";
 import { ERROR_MESSAGES } from "@app/shared/errors";
+import { searchSchema } from "@app/shared/search";
 import { RequireSession } from "@/components/require-session";
-import { Button, Notice, Panel } from "@/components/ui";
+import { useSensitiveAction } from "@/components/sensitive-action";
+import { Button, Field, Notice, Panel } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
@@ -32,7 +34,7 @@ function messageFor(error: unknown) {
 }
 
 /** Keyset-paginated list: each page asks for rows after the last cursor, never an offset. */
-function usePagedList<T>(path: string) {
+function usePagedList<T>(path: string, search?: string) {
   const [items, setItems] = useState<T[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "idle" | "end">("loading");
@@ -42,9 +44,11 @@ function usePagedList<T>(path: string) {
     async (after: string | null) => {
       setState("loading");
       try {
-        const page = await api<Page<T>>(
-          after ? `${path}?cursor=${encodeURIComponent(after)}` : path,
-        );
+        const query = new URLSearchParams({
+          ...(search ? { q: search } : {}),
+          ...(after ? { cursor: after } : {}),
+        });
+        const page = await api<Page<T>>(query.size ? `${path}?${query}` : path);
         setItems((current) => (after ? [...current, ...page.items] : page.items));
         setCursor(page.nextCursor);
         setState(page.nextCursor ? "idle" : "end");
@@ -53,7 +57,7 @@ function usePagedList<T>(path: string) {
         setState("end");
       }
     },
-    [path],
+    [path, search],
   );
 
   useEffect(() => {
@@ -66,10 +70,10 @@ function usePagedList<T>(path: string) {
 function AdminPage() {
   return (
     <RequireSession>
-      {() => (
+      {(session) => (
         <>
           <h1 className="text-2xl font-semibold">Admin</h1>
-          <Users />
+          <Users email={session.user.email} />
           <AuditLog />
         </>
       )}
@@ -77,25 +81,55 @@ function AdminPage() {
   );
 }
 
-function Users() {
-  const { items, error, state, more, reload } = usePagedList<UserRow>("/api/admin/users");
-  const [actionError, setActionError] = useState<string>();
+function Users({ email }: { email: string | undefined }) {
+  const [draft, setDraft] = useState("");
+  const [search, setSearch] = useState<string>();
+  const [searchError, setSearchError] = useState<string>();
+  const { items, error, state, more, reload } = usePagedList<UserRow>("/api/admin/users", search);
+  // Role and suspension changes need a recent sign-in, asked for inline.
+  const { run, prompt } = useSensitiveAction(email);
 
-  async function act(path: string, body: unknown) {
-    setActionError(undefined);
-    try {
+  function act(path: string, body: unknown) {
+    void run(async () => {
       await api(path, { method: "POST", body });
       reload();
-    } catch (caught) {
-      setActionError(messageFor(caught));
+    });
+  }
+
+  function submitSearch(event: FormEvent) {
+    event.preventDefault();
+    if (!draft.trim()) {
+      setSearchError(undefined);
+      setSearch(undefined);
+      return;
     }
+    const parsed = searchSchema.safeParse(draft);
+    setSearchError(parsed.success ? undefined : parsed.error.issues[0]?.message);
+    if (parsed.success) setSearch(parsed.data);
   }
 
   return (
     <Panel title="Users">
+      <form className="flex items-end gap-2" onSubmit={submitSearch} role="search" noValidate>
+        <div className="grow">
+          <Field
+            label="Search by email"
+            type="search"
+            maxLength={100}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            error={searchError}
+          />
+        </div>
+        <Button type="submit" variant="quiet">
+          Search
+        </Button>
+      </form>
       {error ? <Notice tone="error">{error}</Notice> : null}
-      {actionError ? <Notice tone="error">{actionError}</Notice> : null}
-      {state === "end" && items.length === 0 && !error ? <Notice>No users yet.</Notice> : null}
+      {prompt}
+      {state === "end" && items.length === 0 && !error ? (
+        <Notice>{search ? "No matching users." : "No users yet."}</Notice>
+      ) : null}
       <ul className="grid gap-2">
         {items.map((user) => (
           <li
@@ -114,7 +148,7 @@ function Users() {
                 id={`role-${user.id}`}
                 value={user.role}
                 onChange={(event) =>
-                  void act("/api/admin/role", { userId: user.id, role: event.target.value })
+                  act("/api/admin/role", { userId: user.id, role: event.target.value })
                 }
                 className="rounded-md border border-border bg-background px-2"
               >
@@ -127,7 +161,7 @@ function Users() {
               <Button
                 variant="quiet"
                 onClick={() =>
-                  void act("/api/admin/suspend", { userId: user.id, suspended: !user.suspended_at })
+                  act("/api/admin/suspend", { userId: user.id, suspended: !user.suspended_at })
                 }
               >
                 {user.suspended_at ? "Unsuspend" : "Suspend"}

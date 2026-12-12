@@ -13,6 +13,8 @@ export const userMessages = {
   invalidInput: "Please check the form and try again.",
   cannotTargetSelf: "You cannot change your own role or suspend yourself.",
   notFound: "That user no longer exists.",
+  reauthRequired: "For your security, sign in again to continue.",
+  invalidImage: "Choose a PNG, JPEG or WebP image of up to 2 MB.",
 } as const;
 
 export type UserMessage = (typeof userMessages)[keyof typeof userMessages];
@@ -38,6 +40,9 @@ export function authErrorMessage(error: { code?: string; status?: number } | nul
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return userMessages.emailTaken;
+    case "REAUTH_REQUIRED":
+    case "SESSION_NOT_FRESH":
+      return userMessages.reauthRequired;
     case "INVALID_TOKEN":
       return userMessages.invalidLink;
     default:

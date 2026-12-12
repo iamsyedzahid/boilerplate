@@ -26,7 +26,10 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: presets/next-prisma/pnpm-lock.yaml
+      # --frozen-lockfile fails if package.json and pnpm-lock.yaml disagree, so CI
+      # never resolves versions the lockfile did not record.
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

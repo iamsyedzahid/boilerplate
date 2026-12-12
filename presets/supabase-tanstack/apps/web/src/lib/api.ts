@@ -7,7 +7,10 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls an /api route with the person's token and turns any failure into neutral words. */
+/**
+ * Calls an /api route with the person's token and turns any failure into neutral words. A FormData
+ * body is sent as multipart (the browser sets the boundary); anything else as JSON.
+ */
 export async function api<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}) {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -16,9 +19,13 @@ export async function api<T>(path: string, init: { method?: "GET" | "POST"; body
     method: init.method ?? "GET",
     headers: {
       Authorization: `Bearer ${token}`,
-      ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(init.body === undefined || init.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
     },
-    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+    ...(init.body === undefined
+      ? {}
+      : { body: init.body instanceof FormData ? init.body : JSON.stringify(init.body) }),
   });
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {

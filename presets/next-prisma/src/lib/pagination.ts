@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { parseJsonWithoutPollution } from "./input";
+
 // Keyset pagination on (created_at desc, id desc). OFFSET scans every skipped
 // row, while a keyset cursor seeks straight to the next page through the index.
 
@@ -15,17 +18,19 @@ export function encodeCursor(cursor: Cursor): string {
   return Buffer.from(JSON.stringify([cursor.createdAt.toISOString(), cursor.id])).toString("base64url");
 }
 
+const MAX_CURSOR_LENGTH = 200;
+
+// Ids are cuids here; the pattern also admits uuids so the module lifts as is.
+const cursorShape = z.tuple([z.iso.datetime(), z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)]);
+
 // Cursors arrive from the query string, so anything malformed restarts at page one.
 export function decodeCursor(raw: string | null | undefined): Cursor | null {
-  if (!raw) return null;
+  if (!raw || raw.length > MAX_CURSOR_LENGTH) return null;
   try {
-    const parsed: unknown = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
-    if (!Array.isArray(parsed) || parsed.length !== 2) return null;
-    const [iso, id] = parsed;
-    if (typeof iso !== "string" || typeof id !== "string" || id.length === 0) return null;
-    const createdAt = new Date(iso);
-    if (Number.isNaN(createdAt.getTime())) return null;
-    return { createdAt, id };
+    const parsed = cursorShape.safeParse(parseJsonWithoutPollution(Buffer.from(raw, "base64url").toString("utf8")));
+    if (!parsed.success) return null;
+    const [iso, id] = parsed.data;
+    return { createdAt: new Date(iso), id };
   } catch {
     return null;
   }

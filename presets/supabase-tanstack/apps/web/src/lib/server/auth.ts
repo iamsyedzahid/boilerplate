@@ -18,6 +18,7 @@ export type AuthContext = {
   aal: "aal1" | "aal2";
   amr: AmrEntry[];
   hasVerifiedFactor: boolean;
+  factors: { id: string; status: string }[];
   supabase: SupabaseClient<Database>;
 };
 
@@ -45,11 +46,15 @@ export async function authenticate(request: Request): Promise<AuthContext> {
     aal: payload["aal"] === "aal2" ? "aal2" : "aal1",
     amr: parseAmr(payload["amr"]),
     hasVerifiedFactor: (data.user.factors ?? []).some((factor) => factor.status === "verified"),
+    factors: (data.user.factors ?? []).map(({ id, status }) => ({ id, status })),
     supabase,
   };
 }
 
-/** Sensitive actions need a password sign-in within the configured window, plus TOTP if enrolled. */
+/**
+ * Sensitive actions (deletion, sessions, email and password change, two-step changes, staff
+ * writes) need a sign-in within the configured window, plus the authenticator code if enrolled.
+ */
 export function requireRecentSignIn(ctx: AuthContext, now = Date.now()) {
   if (ctx.hasVerifiedFactor && ctx.aal !== "aal2") throw new GuardError("mfa_required");
   if (!isRecentSignIn(ctx.amr, now, serverEnv().RECENT_SIGN_IN_MINUTES))

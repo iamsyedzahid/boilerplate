@@ -16,7 +16,12 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as ApiAccountAvatarRouteImport } from './routes/api/account/avatar'
+import { Route as ApiAccountAvatarFileRouteImport } from './routes/api/account/avatar-file'
 import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
+import { Route as ApiAccountEmailRouteImport } from './routes/api/account/email'
+import { Route as ApiAccountMfaRouteImport } from './routes/api/account/mfa'
+import { Route as ApiAccountPasswordRouteImport } from './routes/api/account/password'
 import { Route as ApiAccountSessionsRouteImport } from './routes/api/account/sessions'
 import { Route as ApiAdminAuditRouteImport } from './routes/api/admin/audit'
 import { Route as ApiAdminRoleRouteImport } from './routes/api/admin/role'
@@ -58,9 +63,34 @@ const SignUpRoute = SignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountAvatarRoute = ApiAccountAvatarRouteImport.update({
+  id: '/api/account/avatar',
+  path: '/api/account/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountAvatarFileRoute = ApiAccountAvatarFileRouteImport.update({
+  id: '/api/account/avatar-file',
+  path: '/api/account/avatar-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
   id: '/api/account/delete',
   path: '/api/account/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountEmailRoute = ApiAccountEmailRouteImport.update({
+  id: '/api/account/email',
+  path: '/api/account/email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountMfaRoute = ApiAccountMfaRouteImport.update({
+  id: '/api/account/mfa',
+  path: '/api/account/mfa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountPasswordRoute = ApiAccountPasswordRouteImport.update({
+  id: '/api/account/password',
+  path: '/api/account/password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAccountSessionsRoute = ApiAccountSessionsRouteImport.update({
@@ -97,7 +127,12 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/api/account/avatar': typeof ApiAccountAvatarRoute
+  '/api/account/avatar-file': typeof ApiAccountAvatarFileRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/account/email': typeof ApiAccountEmailRoute
+  '/api/account/mfa': typeof ApiAccountMfaRoute
+  '/api/account/password': typeof ApiAccountPasswordRoute
   '/api/account/sessions': typeof ApiAccountSessionsRoute
   '/api/admin/audit': typeof ApiAdminAuditRoute
   '/api/admin/role': typeof ApiAdminRoleRoute
@@ -112,7 +147,12 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/api/account/avatar': typeof ApiAccountAvatarRoute
+  '/api/account/avatar-file': typeof ApiAccountAvatarFileRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/account/email': typeof ApiAccountEmailRoute
+  '/api/account/mfa': typeof ApiAccountMfaRoute
+  '/api/account/password': typeof ApiAccountPasswordRoute
   '/api/account/sessions': typeof ApiAccountSessionsRoute
   '/api/admin/audit': typeof ApiAdminAuditRoute
   '/api/admin/role': typeof ApiAdminRoleRoute
@@ -128,7 +168,12 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
+  '/api/account/avatar': typeof ApiAccountAvatarRoute
+  '/api/account/avatar-file': typeof ApiAccountAvatarFileRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/account/email': typeof ApiAccountEmailRoute
+  '/api/account/mfa': typeof ApiAccountMfaRoute
+  '/api/account/password': typeof ApiAccountPasswordRoute
   '/api/account/sessions': typeof ApiAccountSessionsRoute
   '/api/admin/audit': typeof ApiAdminAuditRoute
   '/api/admin/role': typeof ApiAdminRoleRoute
@@ -145,7 +190,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/api/account/avatar'
+    | '/api/account/avatar-file'
     | '/api/account/delete'
+    | '/api/account/email'
+    | '/api/account/mfa'
+    | '/api/account/password'
     | '/api/account/sessions'
     | '/api/admin/audit'
     | '/api/admin/role'
@@ -160,7 +210,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/api/account/avatar'
+    | '/api/account/avatar-file'
     | '/api/account/delete'
+    | '/api/account/email'
+    | '/api/account/mfa'
+    | '/api/account/password'
     | '/api/account/sessions'
     | '/api/admin/audit'
     | '/api/admin/role'
@@ -175,7 +230,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/api/account/avatar'
+    | '/api/account/avatar-file'
     | '/api/account/delete'
+    | '/api/account/email'
+    | '/api/account/mfa'
+    | '/api/account/password'
     | '/api/account/sessions'
     | '/api/admin/audit'
     | '/api/admin/role'
@@ -191,7 +251,12 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
+  ApiAccountAvatarRoute: typeof ApiAccountAvatarRoute
+  ApiAccountAvatarFileRoute: typeof ApiAccountAvatarFileRoute
   ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
+  ApiAccountEmailRoute: typeof ApiAccountEmailRoute
+  ApiAccountMfaRoute: typeof ApiAccountMfaRoute
+  ApiAccountPasswordRoute: typeof ApiAccountPasswordRoute
   ApiAccountSessionsRoute: typeof ApiAccountSessionsRoute
   ApiAdminAuditRoute: typeof ApiAdminAuditRoute
   ApiAdminRoleRoute: typeof ApiAdminRoleRoute
@@ -250,11 +315,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/account/avatar': {
+      id: '/api/account/avatar'
+      path: '/api/account/avatar'
+      fullPath: '/api/account/avatar'
+      preLoaderRoute: typeof ApiAccountAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/avatar-file': {
+      id: '/api/account/avatar-file'
+      path: '/api/account/avatar-file'
+      fullPath: '/api/account/avatar-file'
+      preLoaderRoute: typeof ApiAccountAvatarFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/account/delete': {
       id: '/api/account/delete'
       path: '/api/account/delete'
       fullPath: '/api/account/delete'
       preLoaderRoute: typeof ApiAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/email': {
+      id: '/api/account/email'
+      path: '/api/account/email'
+      fullPath: '/api/account/email'
+      preLoaderRoute: typeof ApiAccountEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/mfa': {
+      id: '/api/account/mfa'
+      path: '/api/account/mfa'
+      fullPath: '/api/account/mfa'
+      preLoaderRoute: typeof ApiAccountMfaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/password': {
+      id: '/api/account/password'
+      path: '/api/account/password'
+      fullPath: '/api/account/password'
+      preLoaderRoute: typeof ApiAccountPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/account/sessions': {
@@ -303,7 +403,12 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
+  ApiAccountAvatarRoute: ApiAccountAvatarRoute,
+  ApiAccountAvatarFileRoute: ApiAccountAvatarFileRoute,
   ApiAccountDeleteRoute: ApiAccountDeleteRoute,
+  ApiAccountEmailRoute: ApiAccountEmailRoute,
+  ApiAccountMfaRoute: ApiAccountMfaRoute,
+  ApiAccountPasswordRoute: ApiAccountPasswordRoute,
   ApiAccountSessionsRoute: ApiAccountSessionsRoute,
   ApiAdminAuditRoute: ApiAdminAuditRoute,
   ApiAdminRoleRoute: ApiAdminRoleRoute,
@@ -315,10 +420,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

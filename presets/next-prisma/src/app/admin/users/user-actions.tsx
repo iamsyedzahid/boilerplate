@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/form-error";
 import { changeRoleAction, setSuspendedAction, type ActionState } from "../actions";
 
 const initial: ActionState = { error: null };
@@ -35,11 +36,7 @@ export function UserActions({ userId, role, suspended }: { userId: string; role:
           {suspended ? "Reinstate" : "Suspend"}
         </button>
       </form>
-      {error ? (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      ) : null}
+      <FormError message={error} returnTo="/admin/users" />
     </div>
   );
 }

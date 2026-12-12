@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listAuditLogs } from "@/server/admin";
+import { adminListQuery, listAuditLogs } from "@/server/admin";
 import { requireAdmin } from "@/server/guards";
 
 export const metadata = { title: "Audit log" };
@@ -11,12 +11,12 @@ const actionLabels = {
 } as const;
 
 interface Props {
-  searchParams: Promise<{ cursor?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function AuditPage({ searchParams }: Props) {
   await requireAdmin();
-  const { cursor } = await searchParams;
+  const { cursor } = adminListQuery.parse(await searchParams);
   const page = await listAuditLogs({ cursor });
 
   return (

@@ -31,10 +31,13 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
+      - name: No known high or critical advisories in dependencies
+        run: bun audit --audit-level=high
       - run: bun run lint
       - run: bun run build
       # After the build, so the generated route tree exists.
       - run: bun run typecheck
+      # Also after the build: one test scans the built client files for the secret key.
       - run: bun run test
       - name: Route tree is committed and current
         run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
@@ -52,6 +55,8 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
+      - name: No known high or critical advisories in dependencies
+        run: bun audit --audit-level=high
       - run: bun run lint
       - run: bun run typecheck
 

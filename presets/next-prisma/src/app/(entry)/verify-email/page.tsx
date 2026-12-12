@@ -21,8 +21,8 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
         </>
       ) : (
         <>
-          <p role="status">Your email is verified.</p>
-          <Link href="/account">Go to your account</Link>
+          <p role="status">Your email is verified. Sign in to continue.</p>
+          <Link href="/sign-in">Sign in</Link>
         </>
       )}
     </div>

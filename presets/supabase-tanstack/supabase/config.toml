@@ -18,6 +18,28 @@ enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
 
+# Auth's own limits, per IP address. Set explicitly so a hosted project copies them instead of
+# relying on defaults that can change. Mirror them in the dashboard (Auth > Rate Limits).
+[auth.rate_limit]
+# Emails per hour (sign-up confirmation, reset, email change): stops the project being used to
+# flood an inbox and keeps the sender's reputation.
+email_sent = 4
+# No SMS sign-in is used; zero closes that channel.
+sms_sent = 0
+# Anonymous sign-ins are off; zero keeps them closed if the switch is ever flipped by mistake.
+anonymous_users = 0
+# Password sign-ins and sign-ups (and OTP requests) per 5 minutes: slows password guessing and
+# mass account creation, with room for a household behind one address.
+sign_in_sign_ups = 30
+# Code and link verifications (TOTP, email OTP, recovery) per 5 minutes: a 6-digit code cannot be
+# brute-forced at 30 tries per window.
+token_verifications = 30
+# Session refreshes per 5 minutes: a normal client refreshes every few minutes; this only stops
+# a stolen refresh token being hammered.
+token_refresh = 150
+# Web3 sign-in is not used.
+web3 = 0
+
 [auth.email]
 # Local only, so tests and first runs need no inbox. Turn it on for hosted projects.
 enable_confirmations = false

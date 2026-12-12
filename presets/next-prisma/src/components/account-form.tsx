@@ -7,12 +7,13 @@ import { clientEnv } from "@/env/client";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, userMessages } from "@/lib/messages";
 
-export type AccountFormMode = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
+export type AccountFormMode = "sign-in" | "reauth" | "sign-up" | "forgot-password" | "reset-password";
 
 type Step = "credentials" | "totp" | "backup-code";
 
 const titles: Record<AccountFormMode, string> = {
   "sign-in": `Sign in to ${clientEnv.NEXT_PUBLIC_APP_NAME}`,
+  reauth: "Confirm it is you",
   "sign-up": `Create your ${clientEnv.NEXT_PUBLIC_APP_NAME} account`,
   "forgot-password": "Reset your password",
   "reset-password": "Choose a new password",
@@ -20,30 +21,48 @@ const titles: Record<AccountFormMode, string> = {
 
 const submitLabels: Record<AccountFormMode, string> = {
   "sign-in": "Sign in",
+  reauth: "Continue",
   "sign-up": "Create account",
   "forgot-password": "Send reset link",
   "reset-password": "Save new password",
 };
 
+interface AccountFormProps {
+  mode: AccountFormMode;
+  token?: string;
+  // Same-origin path to open after signing in; the page validates it with safeRedirectPath.
+  next?: string;
+  // reauth only: the signed-in email, fixed so re-authentication cannot switch accounts.
+  email?: string;
+  // reauth only: ends the session being replaced, so the device list shows one row per device.
+  endPreviousSession?: () => Promise<{ error: string | null }>;
+}
+
 // One form for every entry screen keeps validation, error wording and the
-// two-step sign-in identical wherever a person signs in.
-export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: string }) {
+// two-step sign-in identical wherever a person signs in, including the
+// re-authentication that sensitive actions ask for.
+export function AccountForm({ mode, token, next = "/account", email: fixedEmail, endPreviousSession }: AccountFormProps) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("credentials");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  function finishSignIn() {
-    router.push("/account");
+  async function finishSignIn() {
+    if (endPreviousSession) {
+      const { error } = await endPreviousSession();
+      if (error) return setError(error);
+    }
+    router.push(next);
     router.refresh();
   }
 
   async function submitCredentials(form: FormData) {
-    const email = String(form.get("email") ?? "");
+    const email = fixedEmail ?? String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     switch (mode) {
-      case "sign-in": {
+      case "sign-in":
+      case "reauth": {
         const { data, error } = await authClient.signIn.email({ email, password });
         if (error) return setError(authErrorMessage(error));
         if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return setStep("totp");
@@ -75,7 +94,7 @@ export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: st
     const { error } =
       step === "totp" ? await authClient.twoFactor.verifyTotp({ code }) : await authClient.twoFactor.verifyBackupCode({ code });
     if (error) return setError(authErrorMessage(error));
-    finishSignIn();
+    return finishSignIn();
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -115,10 +134,11 @@ export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: st
               <input name="name" autoComplete="name" required maxLength={100} />
             </label>
           ) : null}
-          {mode !== "reset-password" ? (
+          {mode === "reauth" ? <p>Enter your password to continue as {fixedEmail}.</p> : null}
+          {mode !== "reset-password" && mode !== "reauth" ? (
             <label>
               Email
-              <input name="email" type="email" autoComplete="email" required />
+              <input name="email" type="email" autoComplete="email" required maxLength={254} />
             </label>
           ) : null}
           {mode !== "forgot-password" ? (
@@ -127,9 +147,10 @@ export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: st
               <input
                 name="password"
                 type="password"
-                autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+                autoComplete={mode === "sign-in" || mode === "reauth" ? "current-password" : "new-password"}
                 required
-                minLength={mode === "sign-in" ? undefined : 12}
+                minLength={mode === "sign-in" || mode === "reauth" ? undefined : 12}
+                maxLength={128}
               />
             </label>
           ) : null}
@@ -143,6 +164,7 @@ export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: st
             inputMode={step === "totp" ? "numeric" : "text"}
             required
             autoFocus
+            maxLength={32}
           />
         </label>
       )}
@@ -165,7 +187,7 @@ export function AccountForm({ mode, token }: { mode: AccountFormMode; token?: st
 
       {step === "credentials" ? (
         <p className="links">
-          {mode === "sign-in" ? (
+          {mode === "reauth" ? null : mode === "sign-in" ? (
             <>
               <Link href="/forgot-password">Forgot password?</Link> <Link href="/sign-up">Create an account</Link>
             </>

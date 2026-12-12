@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FormError } from "@/components/form-error";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/messages";
 import { revokeSessionAction } from "./actions";
@@ -61,11 +62,7 @@ export function SessionList({ sessions }: { sessions: SessionRow[] }) {
           Sign out all other devices
         </button>
       ) : null}
-      {error ? (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      ) : null}
+      <FormError message={error} returnTo="/account" />
     </>
   );
 }

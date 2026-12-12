@@ -1,11 +1,10 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { serverEnv } from "@/env/server";
+import type { EmailContent } from "./email-templates";
 
-export interface Mail {
+export interface Mail extends EmailContent {
   to: string;
-  subject: string;
-  text: string;
 }
 
 let transporter: Transporter | undefined;

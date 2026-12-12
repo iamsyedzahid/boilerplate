@@ -2,17 +2,24 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Factor } from "@supabase/supabase-js";
 import { totpCodeSchema } from "@app/shared/auth-rules";
 import { authErrorMessage, ERROR_MESSAGES } from "@app/shared/errors";
+import { isSvgDataUri } from "@app/shared/qr";
+import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { useSensitiveAction } from "./sensitive-action";
 import { Button, Field, Notice, Panel } from "./ui";
 
 type Enrollment = { factorId: string; qr: string; secret: string };
 
-/** TOTP enrol and remove. Auth itself requires an aal2 session to remove a verified factor. */
-export function TwoStep() {
+/**
+ * TOTP enrol and remove. Both go through /api/account/mfa, which requires a recent sign-in;
+ * confirming the first code stays in the browser because it only proves the person has the app.
+ */
+export function TwoStep({ email }: { email: string | undefined }) {
   const [factor, setFactor] = useState<Factor | null>();
   const [enrollment, setEnrollment] = useState<Enrollment>();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
+  const { run, prompt } = useSensitiveAction(email);
 
   const load = useCallback(async () => {
     const { data, error: listError } = await supabase.auth.mfa.listFactors();
@@ -28,15 +35,15 @@ export function TwoStep() {
     void load();
   }, [load]);
 
-  async function start() {
+  function start() {
     setError(undefined);
-    // An abandoned earlier attempt leaves an unverified factor that would block a new one.
-    const existing = await supabase.auth.mfa.listFactors();
-    for (const stale of existing.data?.all.filter((f) => f.status === "unverified") ?? [])
-      await supabase.auth.mfa.unenroll({ factorId: stale.id });
-    const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp" });
-    if (enrollError) setError(authErrorMessage(enrollError));
-    else setEnrollment({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+    void run(async () => {
+      const next = await api<Enrollment>("/api/account/mfa", {
+        method: "POST",
+        body: { action: "enroll" },
+      });
+      setEnrollment(next);
+    });
   }
 
   async function verify(event: FormEvent) {
@@ -60,11 +67,15 @@ export function TwoStep() {
     await load();
   }
 
-  async function remove() {
+  function remove() {
     if (!factor) return;
-    const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    if (removeError) setError(authErrorMessage(removeError));
-    else await load();
+    void run(async () => {
+      await api("/api/account/mfa", {
+        method: "POST",
+        body: { action: "unenroll", factorId: factor.id },
+      });
+      await load();
+    });
   }
 
   return (
@@ -74,19 +85,22 @@ export function TwoStep() {
       ) : factor ? (
         <div className="flex items-center justify-between gap-4">
           <Notice>On. You'll enter a code from your authenticator app when you sign in.</Notice>
-          <Button variant="quiet" onClick={() => void remove()}>
+          <Button variant="quiet" onClick={remove}>
             Turn off
           </Button>
         </div>
       ) : enrollment ? (
         <form className="grid gap-4" onSubmit={verify} noValidate>
-          <img
-            src={enrollment.qr}
-            alt="QR code for your authenticator app"
-            width={180}
-            height={180}
-            className="rounded bg-foreground p-2"
-          />
+          {/* Only ever an <img>: an image element never runs script inside the SVG. */}
+          {isSvgDataUri(enrollment.qr) ? (
+            <img
+              src={enrollment.qr}
+              alt="QR code for your authenticator app"
+              width={180}
+              height={180}
+              className="rounded bg-foreground p-2"
+            />
+          ) : null}
           <p className="text-sm text-muted">
             Can't scan? Enter this key: <code className="break-all">{enrollment.secret}</code>
           </p>
@@ -103,10 +117,11 @@ export function TwoStep() {
       ) : (
         <div className="flex items-center justify-between gap-4">
           <Notice>Off. Add an authenticator app to protect your account.</Notice>
-          <Button onClick={() => void start()}>Set up</Button>
+          <Button onClick={start}>Set up</Button>
         </div>
       )}
       {error ? <Notice tone="error">{error}</Notice> : null}
+      {prompt}
     </Panel>
   );
 }

@@ -16,6 +16,14 @@ describe("mfa_and_session policy", () => {
     expect(missing.map((r) => r["relname"])).toEqual([]);
   });
 
+  it("is RESTRICTIVE on storage.objects, so files follow the same rule", async () => {
+    const [row] = await sql`
+      select count(*)::int as n from pg_policies
+      where schemaname = 'storage' and tablename = 'objects' and policyname = 'mfa_and_session'
+        and permissive = 'RESTRICTIVE' and cmd = 'ALL' and roles = '{authenticated}'`;
+    expect(row?.["n"]).toBe(1);
+  });
+
   it("has row level security turned on for every public table", async () => {
     const off = await sql`
       select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace

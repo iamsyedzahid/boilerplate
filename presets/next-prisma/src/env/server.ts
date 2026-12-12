@@ -9,6 +9,10 @@ const serverSchema = z
     BETTER_AUTH_SECRET: z.string().min(32),
     SMTP_URL: z.preprocess((value) => (value === "" ? undefined : value), z.url().optional()),
     MAIL_FROM: z.string().min(3),
+    // Minutes a sign-in counts as recent for sensitive actions (src/lib/reauth.ts).
+    REAUTH_MAX_AGE_MINUTES: z.coerce.number().int().min(1).max(60).default(10),
+    // Private directory for uploaded files; never inside public/.
+    UPLOAD_DIR: z.string().min(1).default("storage/uploads"),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.SMTP_URL, {
     message: "SMTP_URL is required in production so verification and reset emails are delivered",

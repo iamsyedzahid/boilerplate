@@ -1,0 +1,36 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+    paths: ["security/**", ".github/workflows/security.yml"]
+  pull_request:
+    paths: ["security/**", ".github/workflows/security.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: security
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: security/pnpm-lock.yaml
+      # --frozen-lockfile fails if package.json and pnpm-lock.yaml disagree, so CI
+      # never resolves versions the lockfile did not record.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test

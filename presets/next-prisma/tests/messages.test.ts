@@ -9,6 +9,8 @@ describe("authErrorMessage", () => {
   it("maps known codes to neutral wording", () => {
     expect(authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD" })).toBe(userMessages.invalidCredentials);
     expect(authErrorMessage({ code: "ACCOUNT_SUSPENDED" })).toBe(userMessages.suspended);
+    expect(authErrorMessage({ code: "REAUTH_REQUIRED" })).toBe(userMessages.reauthRequired);
+    expect(authErrorMessage({ code: "SESSION_NOT_FRESH" })).toBe(userMessages.reauthRequired);
   });
 
   it("never echoes unknown server text", () => {

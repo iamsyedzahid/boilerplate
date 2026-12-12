@@ -1,4 +1,4 @@
-import { readServerEnv, type ServerEnv } from "@app/shared/env";
+import { readServerEnv, type ServerEnv } from "@app/shared/server-env";
 
 let cached: ServerEnv | undefined;
 

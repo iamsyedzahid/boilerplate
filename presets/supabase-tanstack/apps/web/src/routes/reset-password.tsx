@@ -1,21 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { newPasswordSchema } from "@app/shared/auth-rules";
-import { authErrorMessage } from "@app/shared/errors";
 import { RequireSession } from "@/components/require-session";
+import { useSensitiveAction } from "@/components/sensitive-action";
 import { Button, Field, Notice, Panel } from "@/components/ui";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/reset-password")({ component: ResetPassword });
 
 // The recovery link signs the person in (supabase-js reads it from the URL), so the new password is
-// set on that session. Two-step accounts must still enter their code first.
+// set on that session through the same recent-sign-in check as any password change; the recovery
+// sign-in counts as recent. Two-step accounts must still enter their code first.
 function ResetPassword() {
-  return <RequireSession>{() => <NewPasswordForm />}</RequireSession>;
+  return (
+    <RequireSession>{(session) => <NewPasswordForm email={session.user.email} />}</RequireSession>
+  );
 }
 
-function NewPasswordForm() {
+function NewPasswordForm({ email }: { email: string | undefined }) {
   const navigate = useNavigate();
+  const { run, prompt } = useSensitiveAction(email);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -27,11 +31,13 @@ function NewPasswordForm() {
       setError(parsed.error.issues[0]?.message);
       return;
     }
+    setError(undefined);
     setBusy(true);
-    const result = await supabase.auth.updateUser({ password: parsed.data.password });
+    await run(async () => {
+      await api("/api/account/password", { method: "POST", body: parsed.data });
+      await navigate({ to: "/account" });
+    });
     setBusy(false);
-    if (result.error) setError(authErrorMessage(result.error));
-    else void navigate({ to: "/account" });
   }
 
   return (
@@ -49,6 +55,7 @@ function NewPasswordForm() {
           Save password
         </Button>
       </form>
+      {prompt}
     </Panel>
   );
 }

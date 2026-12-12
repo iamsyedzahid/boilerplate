@@ -16,6 +16,15 @@ describe("cursor", () => {
   it("rejects tampered input", () => {
     expect(decodeCursor("not-base64!")).toBeNull();
     expect(decodeCursor(btoa(JSON.stringify({ createdAt: "x", id: "y" })))).toBeNull();
+    expect(decodeCursor(btoa("null"))).toBeNull();
+  });
+  it("rejects extra keys, filter syntax and oversized input", () => {
+    const base = { createdAt: row(1).created_at, id: row(1).id };
+    expect(decodeCursor(btoa(JSON.stringify({ ...base, extra: 1 })))).toBeNull();
+    expect(
+      decodeCursor(btoa(JSON.stringify({ ...base, id: `${base.id}),or(id.gt.0` }))),
+    ).toBeNull();
+    expect(decodeCursor(encodeCursor(row(1)) + "A".repeat(300))).toBeNull();
   });
   it("builds a strict keyset filter", () => {
     const cursor = decodeCursor(encodeCursor(row(2)));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readPublicEnv, readServerEnv } from "./env";
+import { readPublicEnv } from "./env";
+import { readServerEnv } from "./server-env";
 
 const KEY = "sb_publishable_0123456789abcdef";
 

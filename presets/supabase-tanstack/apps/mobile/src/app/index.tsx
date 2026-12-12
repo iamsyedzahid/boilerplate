@@ -3,6 +3,7 @@ import { ScrollView } from "react-native";
 import { displayNameSchema } from "@app/shared/auth-rules";
 import { ERROR_MESSAGES } from "@app/shared/errors";
 import { MfaChallenge } from "@/components/mfa-challenge";
+import { TwoStep } from "@/components/two-step";
 import { Button, Field, LinkButton, Message, styles } from "@/components/ui";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -82,6 +83,7 @@ export default function Profile() {
           <Message>{session?.user.email}</Message>
           <Field label="Display name" value={name} onChangeText={setName} maxLength={60} />
           <Button label="Save" onPress={() => void save()} />
+          <TwoStep />
         </>
       )}
       {status ? <Message tone={status.tone}>{status.text}</Message> : null}

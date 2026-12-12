@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 import { ERROR_MESSAGES } from "@app/shared/errors";
 import { needsMfaCode, useSession } from "@/lib/session";
@@ -12,6 +12,7 @@ import { Notice, Panel } from "./ui";
  */
 export function RequireSession({ children }: { children: (session: Session) => ReactNode }) {
   const session = useSession();
+  const here = useLocation({ select: (location) => location.href });
   const [needsCode, setNeedsCode] = useState<boolean>();
   const [failed, setFailed] = useState(false);
 
@@ -27,7 +28,7 @@ export function RequireSession({ children }: { children: (session: Session) => R
   if (session === null)
     return (
       <Notice>
-        <Link to="/sign-in" className="text-primary underline">
+        <Link to="/sign-in" search={{ next: here }} className="text-primary underline">
           Sign in
         </Link>{" "}
         to continue.

@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { FormError } from "@/components/form-error";
+import { QrCode } from "@/components/qr-code";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, userMessages } from "@/lib/messages";
 
@@ -52,11 +54,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
     router.refresh();
   }
 
-  const errorLine = error ? (
-    <p role="alert" className="error">
-      {error}
-    </p>
-  ) : null;
+  const errorLine = <FormError message={error} returnTo="/account" />;
 
   if (enabled) {
     return (
@@ -78,9 +76,9 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
     return (
       <form onSubmit={(event) => handle(event, confirm)}>
         <p>
-          Add this key to your authenticator app (or open the setup link on a device that has one), then enter the
-          6-digit code it shows.
+          Scan this code with your authenticator app, or enter the key by hand, then enter the 6-digit code it shows.
         </p>
+        <QrCode value={enrollment.totpURI} label="QR code for setting up your authenticator app" />
         <p>
           Key: <code>{enrollment.secret}</code> · <a href={enrollment.totpURI}>Open setup link</a>
         </p>

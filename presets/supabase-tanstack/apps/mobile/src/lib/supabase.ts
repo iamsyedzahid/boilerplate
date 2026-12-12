@@ -1,8 +1,8 @@
-import "expo-sqlite/localStorage/install";
 import { AppState, Platform } from "react-native";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@app/shared/database.types";
 import { readPublicEnv } from "@app/shared/env";
+import { secureStorage } from "./secure-storage";
 
 // Expo inlines EXPO_PUBLIC_* only when each is written out in full, so they are listed explicitly.
 const env = readPublicEnv(
@@ -18,8 +18,9 @@ const env = readPublicEnv(
 
 export const supabase = createClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
   auth: {
-    // SQLite-backed localStorage keeps the session across launches.
-    storage: localStorage,
+    // Keychain (iOS) / Keystore-encrypted storage (Android): the refresh token never sits in plain
+    // app storage.
+    storage: secureStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { deleteAccount } from "@/lib/server/account";
-import { authenticate } from "@/lib/server/auth";
-import { handle, json, readJson } from "@/lib/server/http";
+import { deleteAccount, deleteBody } from "@/lib/server/account";
+import { authenticateLimited } from "@/lib/server/rate-limit";
+import { handle, json, parseOrInvalid, readJson } from "@/lib/server/http";
 
 export const Route = createFileRoute("/api/account/delete")({
   server: {
     handlers: {
-      POST: handle(async (request) =>
-        json(await deleteAccount(await authenticate(request), await readJson(request))),
-      ),
+      POST: handle(async (request) => {
+        const ctx = await authenticateLimited("delete", request);
+        parseOrInvalid(deleteBody, await readJson(request));
+        return json(await deleteAccount(ctx));
+      }),
     },
   },
 });

@@ -3,7 +3,9 @@ import { z } from "zod";
 /** Hard cap for any list page, so one request can never scan an unbounded range. */
 export const PAGE_LIMIT = 50;
 
-const cursorSchema = z.object({ createdAt: z.iso.datetime({ offset: true }), id: z.uuid() });
+const cursorSchema = z.strictObject({ createdAt: z.iso.datetime({ offset: true }), id: z.uuid() });
+// An encoded cursor is about 120 characters; anything far longer is refused before decoding.
+const MAX_CURSOR_LENGTH = 256;
 export type Cursor = z.infer<typeof cursorSchema>;
 
 export function encodeCursor(row: { created_at: string; id: string }) {
@@ -12,7 +14,7 @@ export function encodeCursor(row: { created_at: string; id: string }) {
 
 /** Returns null for a missing or tampered cursor; callers treat that as the first page or `invalid`. */
 export function decodeCursor(value: string | null | undefined): Cursor | null {
-  if (!value) return null;
+  if (!value || value.length > MAX_CURSOR_LENGTH) return null;
   try {
     const parsed = cursorSchema.safeParse(JSON.parse(atob(value)));
     return parsed.success ? parsed.data : null;

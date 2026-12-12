@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { listUsers } from "@/server/admin";
+import { adminListQuery, listUsers } from "@/server/admin";
 import { requireAdmin } from "@/server/guards";
 import { UserActions } from "./user-actions";
 
 export const metadata = { title: "Users" };
 
 interface Props {
-  searchParams: Promise<{ q?: string; cursor?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function AdminUsersPage({ searchParams }: Props) {
   // Layouts and pages render in parallel, so the page checks access itself too.
   const admin = await requireAdmin();
-  const { q, cursor } = await searchParams;
+  const { q, cursor } = adminListQuery.parse(await searchParams);
   const page = await listUsers({ search: q, cursor });
   const nextParams = new URLSearchParams({ ...(q ? { q } : {}), ...(page.nextCursor ? { cursor: page.nextCursor } : {}) });
 

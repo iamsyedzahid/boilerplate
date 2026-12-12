@@ -1,11 +1,19 @@
 import "server-only";
 import { Prisma, type AuditAction, type Role } from "@prisma/client";
+import { z } from "zod";
 import { canManageUser } from "@/lib/authz";
 import { afterCursor, decodeCursor, keysetOrder, toPage, type Page } from "@/lib/pagination";
 import { db } from "./db";
 
 // Hard limit per page; the request never controls how many rows are read.
 export const ADMIN_PAGE_SIZE = 25;
+
+// Query strings of the admin lists. A repeated or oversized value is dropped
+// rather than failing the page, so a bad link just shows the first page.
+export const adminListQuery = z.object({
+  q: z.string().trim().max(100).optional().catch(undefined),
+  cursor: z.string().max(200).optional().catch(undefined),
+});
 
 const userColumns = {
   id: true,

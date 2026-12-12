@@ -8,7 +8,7 @@
     "backgroundColor": "#14161c",
     "ios": { "bundleIdentifier": "com.example.starter" },
     "android": { "package": "com.example.starter" },
-    "plugins": ["expo-router", "expo-sqlite"],
+    "plugins": ["expo-router", "expo-secure-store"],
     "experiments": { "typedRoutes": true }
   }
 }

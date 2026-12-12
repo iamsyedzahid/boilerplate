@@ -33,6 +33,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          avatar_path: string | null;
           created_at: string;
           display_name: string | null;
           email: string | null;
@@ -42,6 +43,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          avatar_path?: string | null;
           created_at?: string;
           display_name?: string | null;
           email?: string | null;
@@ -50,6 +52,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          avatar_path?: string | null;
           created_at?: string;
           display_name?: string | null;
           email?: string | null;
@@ -91,6 +94,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      rate_limit_hit: {
+        Args: { _key: string; _limit: number; _window_seconds: number };
+        Returns: boolean;
+      };
       staff_set_role: {
         Args: { _actor: string; _role: Database["public"]["Enums"]["app_role"]; _target: string };
         Returns: undefined;
