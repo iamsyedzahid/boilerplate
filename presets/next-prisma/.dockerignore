@@ -4,3 +4,4 @@ node_modules
 .env.local
 tests
 storage
+src/generated

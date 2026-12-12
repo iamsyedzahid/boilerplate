@@ -56,12 +56,12 @@ Catalog of the liftable modules in `presets/next-prisma`. Paths are relative to 
 
 ## db
 
-- **Files:** `src/server/db.ts`, `prisma/schema.prisma`, `prisma/migrations/**`
-- **Deps:** `@prisma/client@6.19.3`, `prisma@6.19.3` (dev), `server-only@0.0.1`; `package.json` script `"postinstall": "prisma generate"`
+- **Files:** `src/server/db.ts`, `prisma.config.ts`, `prisma/schema.prisma`, `prisma/migrations/**`; the client is generated into `src/generated/prisma` (git-ignored) and imported from `@/generated/prisma/client`
+- **Deps:** `@prisma/client@7.10.1`, `@prisma/adapter-pg@7.10.1`, `prisma@7.10.1` (dev), `dotenv@18.0.10` (dev, loads `.env` for the Prisma CLI), `server-only@0.0.1`; `package.json` `"type": "module"` and script `"postinstall": "prisma generate"`
 - **Requires:** none
 - **Env vars:** `DATABASE_URL`
 - **Entry points:** `db` (PrismaClient); raw SQL only through the `$queryRaw` / `$executeRaw` tagged templates (the `Unsafe` variants are lint errors). Models: `User`, `Session`, `Account`, `Verification`, `TwoFactor`, `RateLimit` (better-auth), `AuditLog` (admin). Enums: `Role`, `AuditAction`.
-- **Lift:** copy `db.ts` and the models you need. The better-auth models must keep their field names; column names may be remapped. Migration `20261212000100_user_search` creates `pg_trgm` and the trigram indexes used by admin search; drop it and the two `gin_trgm_ops` indexes in `User` if you do not lift `admin`. Migration `20261212000200_avatar_key` adds `User.avatarKey` for `uploads`.
+- **Lift:** copy `db.ts`, `prisma.config.ts` and the models you need; ignore `src/generated` in git. The better-auth models must keep their field names; column names may be remapped. Migration `20261212000100_user_search` creates `pg_trgm` and the trigram indexes used by admin search; drop it and the two `gin_trgm_ops` indexes in `User` if you do not lift `admin`. Migration `20261212000200_avatar_key` adds `User.avatarKey` for `uploads`.
 
 ## input-validation
 
@@ -173,7 +173,7 @@ Catalog of the liftable modules in `presets/next-prisma`. Paths are relative to 
 ## admin
 
 - **Files:** `src/server/admin.ts`, `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`, `src/app/admin/actions.ts`, `src/app/admin/users/page.tsx`, `src/app/admin/users/user-actions.tsx`, `src/app/admin/audit/page.tsx`
-- **Deps:** `@prisma/client@6.19.3`, `next@16.5.1`, `react@19.3.1`, `zod@4.6.7`
+- **Deps:** `@prisma/client@7.10.1`, `next@16.5.1`, `react@19.3.1`, `zod@4.6.7`
 - **Requires:** `db` (models `User`, `Session`, `AuditLog`; enums `Role`, `AuditAction`; migration `20261212000100_user_search`), `pagination`, `authz`, `guards`, `messages`, `server-log`, `reauth`, `input-validation`
 - **Env vars:** none beyond `db` and `auth`
 - **Entry points:** `listUsers({ search?, cursor? }): Promise<Page<AdminUserRow>>`; `listAuditLogs({ cursor? }): Promise<Page<AuditRow>>`; `changeRole({ actorId, targetUserId, role, idempotencyKey })`; `setSuspended({ actorId, targetUserId, suspended, idempotencyKey })` (both return `{ ok: true } | { ok: false; reason: "self" | "not_found" }`); server actions `changeRoleAction`, `setSuspendedAction` (`useActionState` signature); `ADMIN_PAGE_SIZE` (25, hard limit); `adminListQuery` (zod schema for `q` and `cursor`); routes `/admin/users?q=&cursor=`, `/admin/audit?cursor=`
@@ -182,12 +182,12 @@ Catalog of the liftable modules in `presets/next-prisma`. Paths are relative to 
 
 ## seed
 
-- **Files:** `prisma/seed.ts`; `package.json` `"prisma": { "seed": "tsx prisma/seed.ts" }`
-- **Deps:** `tsx@4.23.15` (dev), `better-auth@1.7.30` (`better-auth/crypto`), `@prisma/client@6.19.3`, `zod@4.6.7`
+- **Files:** `prisma/seed.ts`; `migrations.seed` in `prisma.config.ts`
+- **Deps:** `tsx@4.23.15` (dev), `better-auth@1.7.30` (`better-auth/crypto`), `@prisma/client@7.10.1`, `@prisma/adapter-pg@7.10.1`, `zod@4.6.7`
 - **Requires:** `db`
 - **Env vars:** `DATABASE_URL`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`
 - **Entry points:** `pnpm db:seed`
-- **Lift:** copy the file and the `package.json` entry. Re-running upserts the admin and resets its password.
+- **Lift:** copy the file and the `migrations.seed` entry. Re-running upserts the admin and resets its password.
 
 ## ci-docker
 
@@ -195,6 +195,6 @@ Catalog of the liftable modules in `presets/next-prisma`. Paths are relative to 
 - **Deps:** Docker; GitHub Actions `actions/checkout@v4`, `pnpm/action-setup@v4`, `actions/setup-node@v4`
 - **Requires:** none
 - **Env vars:** build arg `NEXT_PUBLIC_APP_NAME`; runtime vars from `env`
-- **Entry points:** `docker build` (creates `/app/storage` as a volume owned by the runtime user); workflow `next-prisma` (frozen install, `pnpm audit --audit-level high`, lint, typecheck, test, build); `package.json` `pnpm.overrides` pin Prisma's transitive `effect@3.22.6` and `deepmerge-ts@8.0.2` to patched releases
+- **Entry points:** `docker build` (creates `/app/storage` as a volume owned by the runtime user); workflow `next-prisma` (frozen install, `pnpm audit --audit-level high`, lint, typecheck, test, build); `package.json` `pnpm.overrides` pins Prisma's transitive `effect@3.22.6` to a patched release
 - **Lint rules:** `react/no-danger` and a `dangerouslySetInnerHTML` selector, `no-eval`, `no-implied-eval`, `no-new-func`, `child_process` imports, requires and dynamic imports, `$queryRawUnsafe` / `$executeRawUnsafe`, and `localStorage` / `sessionStorage`; `tests/lint-rules.test.ts` proves each one fires
 - **Lift:** copy the files; in the workflow, change `working-directory` and the `paths` filters to your project folder. Migrations are not run by the image; run `prisma migrate deploy` as a release step.

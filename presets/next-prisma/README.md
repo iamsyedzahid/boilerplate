@@ -24,16 +24,16 @@ A Next.js App Router starter with Prisma, better-auth, two-step sign-in and a se
 | --- | --- |
 | Framework | Next.js 16 (App Router, React 19) |
 | Auth | better-auth 1.7 (email/password, twoFactor plugin) |
-| Database | PostgreSQL 14+ via Prisma 6 |
+| Database | PostgreSQL 14+ via Prisma 7 (`@prisma/adapter-pg` driver adapter) |
 | Validation | Zod 4 |
 | Mail | Nodemailer 10 over SMTP |
 | Images | sharp 0.35 (re-encoding uploads), qrcode 1.5 (TOTP setup) |
-| Tests | Vitest 4 |
+| Tests | Vitest 5 |
 | Package manager | pnpm 9 |
 
 ## Prerequisites
 
-- Node.js 20.19 or newer
+- Node.js 22.12 or newer (required by Vitest 5)
 - pnpm 9 (`corepack enable`)
 - PostgreSQL 14 or newer with the `pg_trgm` extension available (bundled with standard Postgres)
 
@@ -52,11 +52,13 @@ Open http://localhost:3000 and sign in with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PAS
 ## Project structure
 
 ```
+prisma.config.ts           Prisma CLI config: schema, migrations, seed, DATABASE_URL (loads .env)
 prisma/
   schema.prisma            models, enums and indexes
   migrations/              SQL migrations (applied with pnpm db:migrate)
   seed.ts                  creates or repairs the first admin
 src/
+  generated/prisma/        Prisma client, generated on install (git-ignored)
   env/client.ts            NEXT_PUBLIC_* schema (browser-safe)
   env/server.ts            server-only schema, parsed on first use
   lib/                     framework-free logic shared by client and server
@@ -150,7 +152,7 @@ Each protection is enforced on the server, at the route or action, never only in
 | Server code stays on the server | `import "server-only"` in every server module, route and action file (tested) | `src/server/*`, `src/app/**/actions.ts`, `src/app/api/**/route.ts`, `tests/source-policy.test.ts` |
 | No secrets in the browser | Only `NEXT_PUBLIC_*` reach the bundle; test fails if one looks like a secret | `src/env/client.ts`, `tests/source-policy.test.ts` |
 | Safe uploads | 2 MiB cap; type from magic bytes only; one dot and matching extension; SVG, HTML and markup-carrying polyglots refused; re-encoded to 512px WebP with metadata dropped; uuid file names; private directory; served with fixed `Content-Type`, `nosniff`, `Content-Disposition` and a sandbox CSP; keys validated so paths cannot escape | `src/server/uploads.ts`, `src/app/account/actions.ts`, `src/app/api/avatars/[key]/route.ts` |
-| Vulnerable dependencies | `pnpm audit --audit-level high` in CI with a frozen lockfile; `pnpm.overrides` lift Prisma's transitive `effect` and `deepmerge-ts` to patched releases | `.github/workflows/next-prisma.yml`, `package.json` |
+| Vulnerable dependencies | `pnpm audit --audit-level high` in CI with a frozen lockfile; `pnpm.overrides` lifts Prisma's transitive `effect` to a patched release | `.github/workflows/next-prisma.yml`, `package.json` |
 
 ## Testing
 

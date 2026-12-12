@@ -2,13 +2,14 @@
 // better-auth schema (core + twoFactor plugin + database rate-limit storage).
 // Field names must match better-auth; column names are mapped to snake_case.
 
+// The connection URL lives in prisma.config.ts; the app connects through @prisma/adapter-pg.
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {

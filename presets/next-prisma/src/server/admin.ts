@@ -1,5 +1,5 @@
 import "server-only";
-import { Prisma, type AuditAction, type Role } from "@prisma/client";
+import { Prisma, type AuditAction, type Role } from "@/generated/prisma/client";
 import { z } from "zod";
 import { canManageUser } from "@/lib/authz";
 import { afterCursor, decodeCursor, keysetOrder, toPage, type Page } from "@/lib/pagination";
