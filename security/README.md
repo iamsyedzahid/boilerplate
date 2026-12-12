@@ -3,7 +3,7 @@
 **A framework-agnostic security kit you copy, not install.** Thirteen small TypeScript modules for the parts of web security every project gets wrong at least once: input, redirects, HTML, headers, CSRF, cookies, rate limits, re-authentication, uploads, secrets, child processes and lint rules.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Node 20+](https://img.shields.io/badge/node-%3E%3D20.19-339933)
+![Node 22.13+](https://img.shields.io/badge/node-%3E%3D22.13-339933)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Runtimes](https://img.shields.io/badge/runtimes-Node%20%7C%20edge%20%7C%20Bun-555)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-zod-8a2be2)
@@ -16,7 +16,7 @@ This kit holds those fixes once, with the adversarial tests that prove them. Eve
 
 - **One file, usable alone.** No module imports another. Copy `src/redirect.ts` and nothing else comes with it.
 - **Framework-agnostic.** Functions take strings, bytes, `FormData` or a `{ method, headers.get }` request and return plain values. Adapters for common frameworks are a few lines, shown below.
-- **Runtime-neutral where possible.** Eleven modules use only web-standard globals and run in Node 20+, edge runtimes and Bun; a test enforces it. Three files are Node-only by nature (`process.ts`, `secrets-scan.ts`, `uploads-sharp.ts`).
+- **Runtime-neutral where possible.** Eleven modules use only web-standard globals and run in Node 20+, edge runtimes and Bun; a test enforces it. Developing the kit itself (ESLint 10, Vitest 5) needs Node 22.13+. Three files are Node-only by nature (`process.ts`, `secrets-scan.ts`, `uploads-sharp.ts`).
 - **Fail-closed.** Anything unexpected returns `null`, the fallback, or a refusal reason; nothing is "probably fine".
 
 It is copied, not published: `package.json` is `"private": true`. Lift the files you need into your project (by hand, or with an AI agent using the harvest skill and [MODULES.md](MODULES.md)).
@@ -301,11 +301,12 @@ Only names fixed at startup may run, as absolute paths, through `execFile` with 
 ### lint
 
 ```js
-// eslint.config.mjs
+// eslint.config.mjs (ESLint 9.22+ or 10)
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import security from "./src/lib/security/lint.mjs";
 
-export default tseslint.config(...tseslint.configs.recommended, ...security);
+export default defineConfig(tseslint.configs.recommended, security);
 ```
 
 Rules only; bring your own parser. The `child_process` ban is lifted for files named `process.ts`. Declare your runtime's globals (`globals.browser`, `globals.node`) so `no-implied-eval` can resolve `setTimeout`.

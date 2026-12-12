@@ -170,7 +170,7 @@ Catalog of the liftable modules in `security`. Paths are relative to this folder
 ## lint
 
 - **Files:** `src/lint.mjs`, `tests/lint.test.ts`, `eslint.config.mjs` (this folder's own use of it)
-- **Deps:** `eslint@9.39.5` (peer, already in any linted project); the example and tests use `typescript-eslint@8.75.0` as parser
+- **Deps:** `eslint@10.16.0` (peer, already in any linted project; works on 9.22+ too); the example and tests use `typescript-eslint@8.75.0` as parser
 - **Requires:** none
 - **Env vars:** none
 - **Entry points:** default export, a flat-config array: `export default [...yourConfig, ...security]`
@@ -180,7 +180,7 @@ Catalog of the liftable modules in `security`. Paths are relative to this folder
 ## ci
 
 - **Files:** `../.github/workflows/security.yml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vitest.config.ts`, `eslint.config.mjs`
-- **Deps:** `typescript@5.9.3`, `vitest@4.1.12`, `@types/node@22.20.8`, `eslint@9.39.5`, `typescript-eslint@8.75.0`, `sharp@0.35.6` (dev, for `uploads-sharp` tests); GitHub Actions `actions/checkout@v4`, `pnpm/action-setup@v4`, `actions/setup-node@v4`
+- **Deps:** `typescript@5.9.3`, `vitest@5.1.2`, `@types/node@26.6.11`, `eslint@10.16.0`, `typescript-eslint@8.75.0`, `sharp@0.35.6` (dev, for `uploads-sharp` tests); GitHub Actions `actions/checkout@v4`, `pnpm/action-setup@v4`, `actions/setup-node@v4`
 - **Requires:** none
 - **Env vars:** none
 - **Entry points:** workflow `security` (path-filtered to `security/**`: frozen install, `pnpm audit --audit-level high`, lint, typecheck, test); `tests/runtime-neutral.test.ts` fails if a runtime-neutral module imports `node:*`, uses `Buffer` or `process.*`, or imports anything but `zod`
