@@ -21,9 +21,9 @@
     "mobile": "cd apps/mobile && bun run start"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "prettier": "3.10.2",
-    "supabase": "3.5.0",
+    "@types/node": "26.6.12",
+    "prettier": "3.10.3",
+    "supabase": "3.6.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },
